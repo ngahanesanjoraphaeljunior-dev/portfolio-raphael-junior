@@ -1,0 +1,807 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Portfolio — Raphaël Junior</title>
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;700;800&family=DM+Mono:ital,wght@0,300;0,400;1,300&display=swap" rel="stylesheet"/>
+  <style>
+    :root {
+      --bg: #0b0c0e;
+      --surface: #13151a;
+      --border: #1f2230;
+      --accent: #f0e040;
+      --accent2: #40d9f0;
+      --text: #e8e9ee;
+      --muted: #6b7080;
+      --card: #161820;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'DM Mono', monospace;
+      font-size: 15px;
+      line-height: 1.7;
+      overflow-x: hidden;
+    }
+
+    /* ─── BRUIT DE FOND ─── */
+    body::before {
+      content: '';
+      position: fixed; inset: 0;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.04'/%3E%3C/svg%3E");
+      pointer-events: none;
+      z-index: 0;
+      opacity: .4;
+    }
+
+    /* ─── NAV ─── */
+    nav {
+      position: fixed; top: 0; left: 0; right: 0;
+      z-index: 100;
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 1.2rem 3rem;
+      background: rgba(11,12,14,.85);
+      backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .nav-logo {
+      font-family: 'Syne', sans-serif;
+      font-weight: 800;
+      font-size: 1.1rem;
+      letter-spacing: .05em;
+      color: var(--accent);
+      text-decoration: none;
+    }
+
+    .nav-links { display: flex; gap: 2rem; list-style: none; }
+    .nav-links a {
+      color: var(--muted);
+      text-decoration: none;
+      font-size: .78rem;
+      letter-spacing: .12em;
+      text-transform: uppercase;
+      transition: color .2s;
+    }
+    .nav-links a:hover { color: var(--text); }
+
+    /* ─── HERO ─── */
+    #hero {
+      min-height: 100vh;
+      display: flex; flex-direction: column; justify-content: center;
+      padding: 10rem 3rem 6rem;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .hero-grid-bg {
+      position: absolute; inset: 0;
+      background-image:
+        linear-gradient(var(--border) 1px, transparent 1px),
+        linear-gradient(90deg, var(--border) 1px, transparent 1px);
+      background-size: 48px 48px;
+      opacity: .35;
+      mask-image: radial-gradient(ellipse 80% 60% at 50% 60%, black 20%, transparent 80%);
+    }
+
+    .hero-tag {
+      display: inline-block;
+      font-size: .7rem;
+      letter-spacing: .2em;
+      text-transform: uppercase;
+      color: var(--accent2);
+      border: 1px solid var(--accent2);
+      padding: .3rem .8rem;
+      border-radius: 2px;
+      margin-bottom: 1.8rem;
+      opacity: 0;
+      animation: fadeUp .6s .2s forwards;
+    }
+
+    h1 {
+      font-family: 'Syne', sans-serif;
+      font-weight: 800;
+      font-size: clamp(3rem, 8vw, 6.5rem);
+      line-height: 1.0;
+      letter-spacing: -.03em;
+      opacity: 0;
+      animation: fadeUp .7s .4s forwards;
+    }
+
+    h1 .line-accent { color: var(--accent); display: block; }
+
+    .hero-desc {
+      max-width: 520px;
+      color: var(--muted);
+      margin-top: 1.8rem;
+      font-size: .9rem;
+      opacity: 0;
+      animation: fadeUp .7s .6s forwards;
+    }
+
+    .hero-cta {
+      display: flex; gap: 1rem; margin-top: 2.5rem;
+      opacity: 0;
+      animation: fadeUp .7s .8s forwards;
+    }
+
+    .btn {
+      display: inline-block;
+      padding: .7rem 1.6rem;
+      font-family: 'DM Mono', monospace;
+      font-size: .78rem;
+      letter-spacing: .08em;
+      text-decoration: none;
+      border-radius: 3px;
+      transition: all .2s;
+      cursor: pointer;
+      border: none;
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      color: #0b0c0e;
+      font-weight: 600;
+    }
+    .btn-primary:hover { background: #ffe500; transform: translateY(-2px); }
+
+    .btn-outline {
+      background: transparent;
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+    .btn-outline:hover { border-color: var(--accent); color: var(--accent); transform: translateY(-2px); }
+
+    .hero-stats {
+      display: flex; gap: 3rem; margin-top: 5rem;
+      opacity: 0;
+      animation: fadeUp .7s 1s forwards;
+    }
+    .stat-val {
+      font-family: 'Syne', sans-serif;
+      font-size: 2rem;
+      font-weight: 800;
+      color: var(--accent);
+    }
+    .stat-label { font-size: .7rem; color: var(--muted); text-transform: uppercase; letter-spacing: .12em; }
+
+    /* ─── SECTIONS ─── */
+    section { padding: 6rem 3rem; max-width: 1100px; margin: 0 auto; }
+
+    .section-label {
+      font-size: .68rem;
+      letter-spacing: .25em;
+      text-transform: uppercase;
+      color: var(--accent2);
+      margin-bottom: .8rem;
+    }
+
+    h2 {
+      font-family: 'Syne', sans-serif;
+      font-size: clamp(1.8rem, 4vw, 2.8rem);
+      font-weight: 800;
+      letter-spacing: -.02em;
+      margin-bottom: 3rem;
+    }
+
+    h2 span { color: var(--accent); }
+
+    /* ─── CAHIER DES CHARGES ─── */
+    .cdc-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      overflow: hidden;
+    }
+
+    .cdc-header {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 1.2rem 1.6rem;
+      border-bottom: 1px solid var(--border);
+      background: var(--surface);
+    }
+
+    .cdc-title {
+      font-family: 'Syne', sans-serif;
+      font-weight: 700;
+      font-size: 1rem;
+    }
+
+    .badge {
+      font-size: .65rem;
+      letter-spacing: .1em;
+      text-transform: uppercase;
+      padding: .25rem .7rem;
+      border-radius: 20px;
+    }
+    .badge-green { background: rgba(64,217,143,.12); color: #40d98f; border: 1px solid rgba(64,217,143,.25); }
+    .badge-blue  { background: rgba(64,217,240,.12); color: var(--accent2); border: 1px solid rgba(64,217,240,.25); }
+    .badge-yellow{ background: rgba(240,224,64,.12); color: var(--accent); border: 1px solid rgba(240,224,64,.25); }
+
+    .cdc-body { padding: 1.8rem; }
+
+    .cdc-meta {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+      gap: 1rem; margin-bottom: 1.8rem;
+    }
+
+    .meta-item { }
+    .meta-key { font-size: .65rem; letter-spacing: .15em; text-transform: uppercase; color: var(--muted); margin-bottom: .3rem; }
+    .meta-val { font-size: .88rem; color: var(--text); }
+
+    .cdc-section { margin-bottom: 1.5rem; }
+    .cdc-section-title {
+      font-family: 'Syne', sans-serif;
+      font-weight: 700;
+      font-size: .9rem;
+      color: var(--accent2);
+      margin-bottom: .7rem;
+      padding-bottom: .4rem;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .cdc-section p { font-size: .85rem; color: #b0b4c0; line-height: 1.8; }
+
+    .req-list { list-style: none; }
+    .req-list li {
+      font-size: .83rem;
+      color: #b0b4c0;
+      padding: .45rem 0;
+      border-bottom: 1px solid rgba(31,34,48,.6);
+      display: flex; align-items: flex-start; gap: .8rem;
+    }
+    .req-list li::before {
+      content: '▸';
+      color: var(--accent);
+      flex-shrink: 0;
+      margin-top: .05rem;
+    }
+
+    /* ─── PROJETS ─── */
+    .projects-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 1.5rem;
+    }
+
+    .project-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 1.8rem;
+      transition: border-color .2s, transform .2s;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .project-card::before {
+      content: '';
+      position: absolute; top: 0; left: 0; right: 0;
+      height: 2px;
+      background: linear-gradient(90deg, var(--accent), var(--accent2));
+      transform: scaleX(0);
+      transform-origin: left;
+      transition: transform .3s;
+    }
+
+    .project-card:hover { border-color: rgba(240,224,64,.3); transform: translateY(-4px); }
+    .project-card:hover::before { transform: scaleX(1); }
+
+    .project-lang {
+      font-size: .65rem;
+      letter-spacing: .15em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 1rem;
+    }
+
+    .project-card h3 {
+      font-family: 'Syne', sans-serif;
+      font-size: 1.05rem;
+      font-weight: 700;
+      margin-bottom: .7rem;
+    }
+
+    .project-card p { font-size: .82rem; color: #8a8f9e; line-height: 1.7; }
+
+    .code-block {
+      background: #0d0f14;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 1.1rem 1.3rem;
+      margin-top: 1.2rem;
+      overflow-x: auto;
+    }
+
+    pre { margin: 0; }
+    code {
+      font-family: 'DM Mono', monospace;
+      font-size: .75rem;
+      line-height: 1.7;
+      color: #c8d0e0;
+    }
+
+    .kw  { color: #c792ea; }
+    .fn  { color: #82aaff; }
+    .str { color: #c3e88d; }
+    .cm  { color: #546e7a; font-style: italic; }
+    .num { color: #f78c6c; }
+    .tag { color: #f07178; }
+    .at  { color: #ffcb6b; }
+    .val { color: #c3e88d; }
+
+    .tech-tags { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: 1.2rem; }
+    .tech-tag {
+      font-size: .65rem;
+      letter-spacing: .1em;
+      text-transform: uppercase;
+      padding: .2rem .6rem;
+      border-radius: 3px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--muted);
+    }
+
+    /* ─── COMPETENCES ─── */
+    .skills-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 1.2rem;
+    }
+
+    .skill-item {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 1.4rem;
+    }
+
+    .skill-name {
+      font-family: 'Syne', sans-serif;
+      font-weight: 700;
+      font-size: .9rem;
+      margin-bottom: .8rem;
+      display: flex; justify-content: space-between; align-items: center;
+    }
+
+    .skill-pct { font-size: .75rem; color: var(--accent); }
+
+    .skill-bar {
+      height: 3px;
+      background: var(--border);
+      border-radius: 2px;
+      overflow: hidden;
+    }
+
+    .skill-fill {
+      height: 100%;
+      border-radius: 2px;
+      background: linear-gradient(90deg, var(--accent), var(--accent2));
+      transform-origin: left;
+      animation: barGrow 1.2s ease forwards;
+      transform: scaleX(0);
+    }
+
+    @keyframes barGrow { to { transform: scaleX(1); } }
+
+    /* ─── CONTACT ─── */
+    #contact { max-width: 1100px; }
+
+    .contact-wrapper {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 3rem;
+      align-items: start;
+    }
+
+    .contact-info p { font-size: .88rem; color: var(--muted); line-height: 1.9; margin-bottom: 2rem; }
+
+    .contact-links { display: flex; flex-direction: column; gap: .8rem; }
+
+    .contact-link {
+      display: flex; align-items: center; gap: 1rem;
+      text-decoration: none;
+      color: var(--text);
+      padding: .9rem 1.2rem;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      font-size: .82rem;
+      transition: border-color .2s, color .2s;
+    }
+
+    .contact-link:hover { border-color: var(--accent); color: var(--accent); }
+
+    .contact-icon {
+      width: 28px; height: 28px;
+      display: flex; align-items: center; justify-content: center;
+      background: var(--surface);
+      border-radius: 4px;
+      font-size: .9rem;
+    }
+
+    .contact-form { display: flex; flex-direction: column; gap: 1rem; }
+
+    .form-group { display: flex; flex-direction: column; gap: .4rem; }
+    .form-group label { font-size: .68rem; letter-spacing: .15em; text-transform: uppercase; color: var(--muted); }
+
+    .form-group input,
+    .form-group textarea {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 5px;
+      padding: .8rem 1rem;
+      color: var(--text);
+      font-family: 'DM Mono', monospace;
+      font-size: .83rem;
+      resize: none;
+      transition: border-color .2s;
+      outline: none;
+    }
+
+    .form-group input:focus,
+    .form-group textarea:focus { border-color: var(--accent2); }
+
+    .form-group textarea { min-height: 120px; }
+
+    /* ─── FOOTER ─── */
+    footer {
+      border-top: 1px solid var(--border);
+      text-align: center;
+      padding: 2rem 3rem;
+      color: var(--muted);
+      font-size: .72rem;
+      letter-spacing: .08em;
+    }
+
+    /* ─── ANIMATIONS ─── */
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(20px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    .reveal {
+      opacity: 0;
+      transform: translateY(24px);
+      transition: opacity .6s, transform .6s;
+    }
+    .reveal.visible { opacity: 1; transform: translateY(0); }
+
+    /* ─── RESPONSIVE ─── */
+    @media (max-width: 700px) {
+      nav { padding: 1rem 1.5rem; }
+      .nav-links { display: none; }
+      #hero { padding: 8rem 1.5rem 4rem; }
+      section { padding: 4rem 1.5rem; }
+      .contact-wrapper { grid-template-columns: 1fr; }
+      .hero-stats { gap: 1.5rem; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- NAV -->
+  <nav>
+    <a href="#hero" class="nav-logo">RJ_DEV</a>
+    <ul class="nav-links">
+      <li><a href="#cdc">Cahier des charges</a></li>
+      <li><a href="#projets">Projets</a></li>
+      <li><a href="#competences">Compétences</a></li>
+      <li><a href="#contact">Contact</a></li>
+    </ul>
+  </nav>
+
+  <!-- HERO -->
+  <section id="hero">
+    <div class="hero-grid-bg"></div>
+    <span class="hero-tag">Développeur · Analyste · Designer</span>
+    <h1>
+      Raphaël<br>
+      <span class="line-accent">Junior.</span>
+    </h1>
+    <p class="hero-desc">
+      Passionné par la conception logicielle, la modélisation de bases de données et le développement web. Je transforme des idées en systèmes fonctionnels et bien documentés.
+    </p>
+    <div class="hero-cta">
+      <a href="#projets" class="btn btn-primary">Voir mes projets</a>
+      <a href="#contact" class="btn btn-outline">Me contacter</a>
+    </div>
+    <div class="hero-stats">
+      <div>
+        <div class="stat-val">3+</div>
+        <div class="stat-label">Projets réalisés</div>
+      </div>
+      <div>
+        <div class="stat-val">HTML</div>
+        <div class="stat-label">Spécialité web</div>
+      </div>
+      <div>
+        <div class="stat-val">SQL</div>
+        <div class="stat-label">Base de données</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- CAHIER DES CHARGES -->
+  <section id="cdc">
+    <p class="section-label reveal">Document · Analyse</p>
+    <h2 class="reveal">Cahier des <span>charges</span></h2>
+
+    <div class="cdc-card reveal">
+      <div class="cdc-header">
+        <div class="cdc-title">Système de Gestion des Étudiants</div>
+        <span class="badge badge-green">Terminé</span>
+      </div>
+      <div class="cdc-body">
+        <div class="cdc-meta">
+          <div class="meta-item">
+            <div class="meta-key">Référence</div>
+            <div class="meta-val">CDC-2024-001</div>
+          </div>
+          <div class="meta-item">
+            <div class="meta-key">Date</div>
+            <div class="meta-val">Janvier 2024</div>
+          </div>
+          <div class="meta-item">
+            <div class="meta-key">Version</div>
+            <div class="meta-val">v1.2</div>
+          </div>
+          <div class="meta-item">
+            <div class="meta-key">Statut</div>
+            <div class="meta-val"><span class="badge badge-green">Validé</span></div>
+          </div>
+        </div>
+
+        <div class="cdc-section">
+          <div class="cdc-section-title">1. Contexte et objectifs</div>
+          <p>Ce projet vise à concevoir et développer un système d'information permettant la gestion complète des étudiants d'un établissement : inscriptions, notes, présences et bulletins. Le système devra remplacer le suivi manuel existant et centraliser toutes les données dans une base de données relationnelle.</p>
+        </div>
+
+        <div class="cdc-section">
+          <div class="cdc-section-title">2. Périmètre fonctionnel</div>
+          <ul class="req-list">
+            <li>Gestion des inscriptions et dossiers étudiants (création, modification, archivage)</li>
+            <li>Saisie et consultation des notes par matière et par trimestre</li>
+            <li>Génération automatique des bulletins et relevés de notes</li>
+            <li>Gestion des présences et absences avec notifications</li>
+            <li>Interface d'administration pour le personnel pédagogique</li>
+            <li>Tableau de bord statistique (taux de réussite, moyennes, promotions)</li>
+          </ul>
+        </div>
+
+        <div class="cdc-section">
+          <div class="cdc-section-title">3. Contraintes techniques</div>
+          <ul class="req-list">
+            <li>Base de données relationnelle — modélisation MCD/MLD/MPD obligatoire</li>
+            <li>Interface web responsive (HTML5, CSS3, JavaScript)</li>
+            <li>Authentification sécurisée avec gestion des rôles (admin, enseignant, étudiant)</li>
+            <li>Temps de réponse inférieur à 2 secondes pour les requêtes courantes</li>
+          </ul>
+        </div>
+
+        <div class="cdc-section">
+          <div class="cdc-section-title">4. Livrables attendus</div>
+          <ul class="req-list">
+            <li>MCD, MLD et MPD documentés</li>
+            <li>Code source versionné (Git)</li>
+            <li>Manuel utilisateur et documentation technique</li>
+            <li>Base de données peuplée avec des données de test</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- PROJETS -->
+  <section id="projets">
+    <p class="section-label reveal">Code · Réalisations</p>
+    <h2 class="reveal">Mes <span>projets</span></h2>
+
+    <div class="projects-grid">
+
+      <!-- Projet Python -->
+      <div class="project-card reveal">
+        <div class="project-lang">Python · Algorithmique</div>
+        <h3>Gestionnaire de notes</h3>
+        <p>Application en ligne de commande pour gérer les notes d'élèves, calculer les moyennes et générer des rapports de classe.</p>
+        <div class="code-block">
+          <pre><code><span class="cm"># Calcul de la moyenne d'un élève</span>
+<span class="kw">def</span> <span class="fn">calculer_moyenne</span>(notes):
+    <span class="kw">if not</span> notes:
+        <span class="kw">return</span> <span class="num">0</span>
+    <span class="kw">return</span> <span class="fn">sum</span>(notes) / <span class="fn">len</span>(notes)
+
+eleve = {
+    <span class="str">"nom"</span>: <span class="str">"Dupont Jean"</span>,
+    <span class="str">"notes"</span>: [<span class="num">14</span>, <span class="num">16</span>, <span class="num">12</span>, <span class="num">18</span>]
+}
+moy = <span class="fn">calculer_moyenne</span>(eleve[<span class="str">"notes"</span>])
+<span class="fn">print</span>(<span class="str">f"Moyenne : {moy:.2f}/20"</span>)</code></pre>
+        </div>
+        <div class="tech-tags">
+          <span class="tech-tag">Python</span>
+          <span class="tech-tag">Algorithmique</span>
+          <span class="tech-tag">CLI</span>
+        </div>
+      </div>
+
+      <!-- Projet SQL -->
+      <div class="project-card reveal">
+        <div class="project-lang">SQL · Base de données</div>
+        <h3>Base de données bibliothèque</h3>
+        <p>Conception d'une BDD relationnelle pour gérer les livres, membres et emprunts d'une bibliothèque municipale.</p>
+        <div class="code-block">
+          <pre><code><span class="cm">-- Requête : livres empruntés non rendus</span>
+<span class="kw">SELECT</span> m.nom, m.prenom,
+       l.titre, e.date_emprunt
+<span class="kw">FROM</span> Emprunt e
+<span class="kw">JOIN</span> Membre m <span class="kw">ON</span> e.id_membre = m.id
+<span class="kw">JOIN</span> Livre  l <span class="kw">ON</span> e.id_livre  = l.id
+<span class="kw">WHERE</span> e.date_retour <span class="kw">IS NULL</span>
+<span class="kw">ORDER BY</span> e.date_emprunt;</code></pre>
+        </div>
+        <div class="tech-tags">
+          <span class="tech-tag">SQL</span>
+          <span class="tech-tag">MCD/MLD</span>
+          <span class="tech-tag">MySQL</span>
+        </div>
+      </div>
+
+      <!-- Projet HTML/CSS -->
+      <div class="project-card reveal">
+        <div class="project-lang">HTML · CSS · JavaScript</div>
+        <h3>Page web — Restaurant</h3>
+        <p>Création d'un site vitrine responsive pour un restaurant local, avec menu interactif et formulaire de réservation.</p>
+        <div class="code-block">
+          <pre><code><span class="cm">&lt;!-- Carte menu responsive --&gt;</span>
+<span class="tag">&lt;article</span> <span class="at">class</span>=<span class="val">"menu-card"</span><span class="tag">&gt;</span>
+  <span class="tag">&lt;img</span> <span class="at">src</span>=<span class="val">"plat.jpg"</span>
+       <span class="at">alt</span>=<span class="val">"Ndolé au poisson"</span><span class="tag">/&gt;</span>
+  <span class="tag">&lt;div</span> <span class="at">class</span>=<span class="val">"card-body"</span><span class="tag">&gt;</span>
+    <span class="tag">&lt;h3&gt;</span>Ndolé au poisson<span class="tag">&lt;/h3&gt;</span>
+    <span class="tag">&lt;p</span> <span class="at">class</span>=<span class="val">"prix"</span><span class="tag">&gt;</span>3 500 FCFA<span class="tag">&lt;/p&gt;</span>
+    <span class="tag">&lt;button</span> <span class="at">class</span>=<span class="val">"btn-reserver"</span><span class="tag">&gt;</span>
+      Commander
+    <span class="tag">&lt;/button&gt;</span>
+  <span class="tag">&lt;/div&gt;</span>
+<span class="tag">&lt;/article&gt;</span></code></pre>
+        </div>
+        <div class="tech-tags">
+          <span class="tech-tag">HTML5</span>
+          <span class="tech-tag">CSS3</span>
+          <span class="tech-tag">Responsive</span>
+          <span class="tech-tag">JS</span>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- COMPÉTENCES -->
+  <section id="competences">
+    <p class="section-label reveal">Stack · Outils</p>
+    <h2 class="reveal">Mes <span>compétences</span></h2>
+
+    <div class="skills-grid">
+      <div class="skill-item reveal">
+        <div class="skill-name">HTML / CSS <span class="skill-pct">85%</span></div>
+        <div class="skill-bar"><div class="skill-fill" style="width:85%"></div></div>
+      </div>
+      <div class="skill-item reveal">
+        <div class="skill-name">Python <span class="skill-pct">70%</span></div>
+        <div class="skill-bar"><div class="skill-fill" style="width:70%"></div></div>
+      </div>
+      <div class="skill-item reveal">
+        <div class="skill-name">SQL / BDD <span class="skill-pct">75%</span></div>
+        <div class="skill-bar"><div class="skill-fill" style="width:75%"></div></div>
+      </div>
+      <div class="skill-item reveal">
+        <div class="skill-name">MCD / MLD / MPD <span class="skill-pct">80%</span></div>
+        <div class="skill-bar"><div class="skill-fill" style="width:80%"></div></div>
+      </div>
+      <div class="skill-item reveal">
+        <div class="skill-name">JavaScript <span class="skill-pct">55%</span></div>
+        <div class="skill-bar"><div class="skill-fill" style="width:55%"></div></div>
+      </div>
+      <div class="skill-item reveal">
+        <div class="skill-name">Analyse & Conception <span class="skill-pct">78%</span></div>
+        <div class="skill-bar"><div class="skill-fill" style="width:78%"></div></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- CONTACT -->
+  <section id="contact">
+    <p class="section-label reveal">Disponible · Cameroun</p>
+    <h2 class="reveal">Me <span>contacter</span></h2>
+
+    <div class="contact-wrapper">
+      <div class="contact-info reveal">
+        <p>Vous avez un projet, une idée, une question sur mon travail ? N'hésitez pas à me joindre par l'un des moyens ci-dessous ou via le formulaire.</p>
+        <div class="contact-links">
+          <a href="mailto:raphaeljunior@email.com" class="contact-link">
+            <div class="contact-icon">✉</div>
+            raphaeljunior@email.com
+          </a>
+          <a href="tel:+237655211034" class="contact-link">
+            <div class="contact-icon">📱</div>
+            +237 655 211 034
+          </a>
+          <a href="https://github.com/" target="_blank" class="contact-link">
+            <div class="contact-icon">⌨</div>
+            github.com/raphaeljunior
+          </a>
+          <a href="https://linkedin.com/" target="_blank" class="contact-link">
+            <div class="contact-icon">in</div>
+            linkedin.com/in/raphaeljunior
+          </a>
+        </div>
+      </div>
+
+      <div class="reveal">
+        <form class="contact-form" onsubmit="handleSubmit(event)">
+          <div class="form-group">
+            <label>Votre nom</label>
+            <input type="text" placeholder="Jean Dupont" required />
+          </div>
+          <div class="form-group">
+            <label>Adresse e-mail</label>
+            <input type="email" placeholder="vous@example.com" required />
+          </div>
+          <div class="form-group">
+            <label>Sujet</label>
+            <input type="text" placeholder="Proposition de projet…" />
+          </div>
+          <div class="form-group">
+            <label>Message</label>
+            <textarea placeholder="Décrivez votre projet ou votre demande…"></textarea>
+          </div>
+          <button type="submit" class="btn btn-primary" style="align-self:flex-start" id="submit-btn">
+            Envoyer le message
+          </button>
+        </form>
+      </div>
+    </div>
+  </section>
+
+  <!-- FOOTER -->
+  <footer>
+    <p>© 2024 Raphaël Junior — Fait avec HTML, CSS & passion · Cameroun 🇨🇲</p>
+  </footer>
+
+  <script>
+    // Scroll reveal
+    const observer = new IntersectionObserver(entries => {
+      entries.forEach(e => {
+        if (e.isIntersecting) {
+          e.target.classList.add('visible');
+          observer.unobserve(e.target);
+        }
+      });
+    }, { threshold: 0.12 });
+
+    document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+
+    // Formulaire
+    function handleSubmit(e) {
+      e.preventDefault();
+      const btn = document.getElementById('submit-btn');
+      btn.textContent = '✓ Message envoyé !';
+      btn.style.background = '#40d98f';
+      btn.style.color = '#0b0c0e';
+      setTimeout(() => {
+        btn.textContent = 'Envoyer le message';
+        btn.style.background = '';
+        btn.style.color = '';
+        e.target.reset();
+      }, 3000);
+    }
+  </script>
+</body>
+</html>
